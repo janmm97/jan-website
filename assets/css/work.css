@@ -6,6 +6,8 @@
   --size-term:15px;
   --size-term-sm:13px;
   --size-faq-q:20px;
+  --size-window-dot:10px;
+  --size-faq-mark:14px;
   --width-index-num:56px;
   --width-fact-label:140px;
 }
@@ -40,28 +42,57 @@ h2.sec-label{font-size:var(--size-label);font-weight:500;line-height:1.4;margin:
 .shot{grid-column:1/-1;margin:0;border:1px solid var(--color-rule-dark);background:var(--color-charcoal-800)}
 .shot img{display:block;width:100%;height:auto}
 .shot figcaption{font-family:var(--font-mono);font-size:var(--size-label);letter-spacing:.1em;text-transform:uppercase;color:var(--color-bone-500);padding:12px var(--space-2);border-top:1px solid var(--color-rule-dark)}
-/* Local Browser has no screenshot: its real README quick start, as text */
+/* Live window (Orchy): screenshot by default; the button swaps in the real site. The box never changes size.
+   States: default, .is-open (requested, screenshot still showing), .is-live (loaded). */
+.shot-bar{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-1) var(--space-2);border-bottom:1px solid var(--color-rule-dark);font:500 var(--size-label) var(--font-mono);letter-spacing:.1em}
+.shot-dots{display:flex;gap:6px}
+.shot-dots i{width:var(--size-window-dot);height:var(--size-window-dot);border-radius:50%;background:var(--color-charcoal-600)}
+.shot-url{margin-right:auto;color:var(--color-bone-400)}
+.shot-bar a{display:inline-flex;align-items:center;gap:6px;min-height:44px;text-transform:uppercase;text-underline-offset:5px;white-space:nowrap}
+.shot-toggle{padding:10px var(--space-2);font-size:var(--size-label);letter-spacing:.1em;white-space:nowrap;visibility:hidden}
+.js .shot-toggle{visibility:visible}
+.shot-view{position:relative;aspect-ratio:1600/899;overflow:hidden}
+.shot-view img{height:100%;object-fit:cover}
+.shot-view iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none;transition:opacity var(--duration-med);background:var(--color-charcoal-900)}
+.is-live .shot-view iframe{opacity:1;pointer-events:auto}
+.shot-view iframe:focus{outline:3px solid currentColor;outline-offset:-3px}
+
+/* Projects without a screenshot show their real quick start, as text */
 .term{margin:0;padding:var(--space-4);font:500 var(--size-term)/1.8 var(--font-mono);color:var(--color-bone-400);overflow-x:auto}
 .term .c{color:var(--color-bone-100)}
 .term .d{color:var(--color-bone-500)}
 
-/* FAQ: question-shaped headings, short answers */
+/* FAQ: native <details>, one row per question, all closed at load. Heading left, rows line up with the case text. */
 .faq{border-top:1px solid var(--color-rule-dark)}
-.faq h2{margin:0 0 var(--space-4)}
-.faq-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4) var(--space-5)}
-.faq h3{font-size:var(--size-faq-q);font-weight:500;margin:0 0 var(--space-1)}
-.faq p{margin:0;color:var(--color-bone-400);max-width:62ch}
+.faq .wrap{display:grid;grid-template-columns:minmax(220px,1fr) 2.2fr;gap:var(--space-4) var(--space-5);align-items:start}
+.faq h2{margin:0}
+.faq-list{border-top:1px solid var(--color-rule-dark)}
+.faq-item{border-bottom:1px solid var(--color-rule-dark)}
+.faq summary{position:relative;min-height:44px;padding:var(--space-3) var(--space-4) var(--space-3) 0;list-style:none;cursor:pointer;color:var(--color-bone-400);transition:color var(--duration-fast)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover,.faq [open]>summary{color:var(--color-bone-100)}
+.faq h3{font-size:var(--size-faq-q);font-weight:500;line-height:1.4;margin:0}
+.faq summary::before,.faq summary::after{content:"";position:absolute;right:0;top:50%;width:var(--size-faq-mark);height:2px;margin-top:-1px;background:currentColor;transition:transform var(--duration-med)}
+.faq summary::after{transform:rotate(90deg)}
+.faq [open]>summary::before{transform:rotate(45deg)}
+.faq [open]>summary::after{transform:rotate(135deg)}
+.faq p{margin:0;padding-bottom:var(--space-3);color:var(--color-bone-400);max-width:62ch}
 .faq p a{text-decoration:underline;text-underline-offset:4px}
 
 @media (max-width:860px){
   .pidx a{grid-template-columns:var(--space-4) 1fr var(--space-3);row-gap:4px}
   .pidx .k,.pidx .s{grid-column:2}
   .pidx a::after{grid-row:1;grid-column:3}
-  .case-grid{grid-template-columns:1fr;gap:var(--space-3)}
+  .case-grid{grid-template-columns:minmax(0,1fr);gap:var(--space-3)}
   .case-grid>div:first-child{order:2}.shot{order:3}
   .case .big{display:none}
   .facts li{grid-template-columns:1fr;gap:2px}
   .term{font-size:var(--size-term-sm);padding:var(--space-3)}
-  .faq-list{grid-template-columns:1fr}
+  .faq .wrap{grid-template-columns:1fr;gap:var(--space-3)}
 }
-@media (prefers-reduced-motion:reduce){.pidx a{transition:none}}
+/* Phones get the screenshot and the link: a live site in a 300px box is unreadable. One already open can still be closed. */
+@media (max-width:700px){
+  .shot--live:not(.is-open) .shot-toggle{display:none}
+  .shot-bar{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){.pidx a,.faq summary,.faq summary::before,.faq summary::after,.shot-view iframe{transition:none}}
