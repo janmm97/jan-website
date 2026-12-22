@@ -12,6 +12,34 @@
     matchMedia('(min-width:701px)').addEventListener('change', (m) => m.matches && set(false));
   }
 
+  // Live window (/projects/): the frame is only requested on click and stays hidden until it loads.
+  // A site that refuses framing still fires "load", and scripts can't see that, so the caption points to the link and the button goes back.
+  document.querySelectorAll('.shot-toggle').forEach((btn) => {
+    const fig = btn.closest('.shot--live'), box = fig.querySelector('.shot-view'), cap = fig.querySelector('[role=status]');
+    const shot = cap.textContent, label = btn.textContent;
+    let frame = null;
+    btn.addEventListener('click', () => {
+      if (frame) {
+        frame.remove(); frame = null;
+        fig.classList.remove('is-open', 'is-live'); btn.textContent = label; cap.textContent = shot;
+        return;
+      }
+      const f = frame = document.createElement('iframe');
+      f.title = btn.dataset.title;
+      f.loading = 'lazy';
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms');
+      f.addEventListener('load', () => {
+        if (f !== frame) return;
+        fig.classList.add('is-live'); cap.textContent = 'Live site. If it stays blank, use the open link above.';
+        if (document.activeElement === btn) f.focus({ preventScroll: true });
+      });
+      f.src = btn.dataset.src;
+      fig.classList.add('is-open'); btn.textContent = 'Back to the screenshot'; cap.textContent = 'Loading the live site';
+      box.append(f);
+    });
+  });
+
   const tq = document.querySelector('.tq');
   if (!tq || matchMedia('(prefers-reduced-motion:reduce)').matches) return; // reduced motion: static stack
   const view = document.createElement('div'); view.className = 'tq-view';
