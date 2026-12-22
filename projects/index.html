@@ -316,8 +316,12 @@ open(url)  snapshot()  click(ref)  type(ref, text)  ask_human(reason)</pre><figc
     <figure class="shot"><pre class="term" role="region" aria-label="OneClip demo commands" tabindex="0"><span class="d"># get the code</span>
 <span class="c">git clone https://github.com/janmm97/oneclip</span>
 <span class="c">cd oneclip</span>
-<span class="d"># install, then open the demo</span>
-<span class="c">pnpm install --frozen-lockfile &amp;&amp; pnpm demo</span>
+<span class="d"># install</span>
+<span class="c">npm install -g pnpm@10.34.9</span>
+<span class="c">pnpm install --frozen-lockfile</span>
+<span class="d"># make the demo, start the app, open the link the demo printed</span>
+<span class="c">pnpm demo</span>
+<span class="c">pnpm dev</span>
 <span class="d"># the demo uses sample captions and made-up scores</span></pre><figcaption>Quick start · demo</figcaption></figure>
   </div></article>
 
